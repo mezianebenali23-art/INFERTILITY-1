@@ -1,0 +1,142 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Infertilité masculine</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><meta name="theme-color" content="#0e5f6e">
+<style>
+:root{--ink:#10292f;--mut:#58727a;--bg:#f3f6f7;--card:#fff;--line:#d3dfe2;--t:#0e5f6e;--ok:#1b7a4b;--wa:#a85a00;--ko:#b42318}
+@media(prefers-color-scheme:dark){:root{--ink:#e6f0f2;--mut:#9bb3ba;--bg:#0c1a1e;--card:#12262c;--line:#26424a;--t:#4fb3c4;--ok:#5fcf93;--wa:#f0a64a;--ko:#ff8a7d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,serif;margin:.2em 0}h2{font-size:1.15rem;color:var(--t)}
+.app{max-width:860px;margin:auto;padding:10px}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+header h1{font-size:1.1rem;flex:1 1 100%}
+select,input,textarea,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+button{cursor:pointer}button.p{background:var(--t);color:#fff;border-color:var(--t)}button.d{color:var(--ko)}
+nav{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line)}
+nav button{border:0;border-radius:6px 6px 0 0;white-space:nowrap}nav button.on{background:var(--t);color:#fff}
+section{display:none;background:var(--card);border:1px solid var(--line);border-top:0;padding:12px}section.on{display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+label{display:flex;flex-direction:column;font-size:.8rem;color:var(--mut)}label input,label select{width:100%}
+label.c{flex-direction:row;gap:6px;align-items:center;font-size:.9rem;color:var(--ink)}label.c input{width:auto}
+textarea{width:100%;min-height:90px}
+.b{padding:8px 10px;margin:6px 0;border-left:4px solid var(--t);background:var(--bg);border-radius:0 6px 6px 0}
+.b.w{border-color:var(--wa)}.b.k{border-color:var(--ko)}.b.o{border-color:var(--ok)}.b small{color:var(--mut);display:block}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--t);color:#fff;margin:2px;font-size:.85rem}
+.note{font-size:.78rem;color:var(--mut);margin:10px 0}
+.docs{display:none}
+@media print{.app{display:none}.docs{display:block}.doc{display:none;color:#000;font:12pt/1.45 Georgia,serif}body.pcr #cr,body.pop #op{display:block}body{background:#fff}}
+.doc h1{font-size:15pt;margin:0}.doc .hd{border-bottom:2px solid #0e5f6e;padding-bottom:6px;margin-bottom:12px;font-size:10pt}.doc pre{white-space:pre-wrap;font:inherit}
+</style></head><body>
+<div class="app">
+<header><h1>Infertilité masculine · EAU 2025 + AUA/ASRM 2024</h1>
+<select id="sel" aria-label="Patient"></select><button class="p" id="new">Nouveau</button><button id="exp">Exporter</button><button class="d" id="del">Supprimer</button></header>
+<nav id="nav"></nav>
+<section id="s0"></section><section id="s1"></section><section id="s2"></section><section id="s3"></section>
+<p class="note">Aide à la décision : ne remplace pas le jugement clinique. Seuils OMS 2021 (5e percentile). Données enregistrées uniquement sur cet appareil. Vérifier les recommandations complètes (EAU 2025, Eur Urol 87:601 ; AUA/ASRM 2020, amendement 2024).</p>
+</div>
+<div class="docs"><div class="doc" id="cr"></div><div class="doc" id="op"></div></div>
+<script>
+const K='inf_pat',$=s=>document.querySelector(s);
+const ATCD=[['crypto','Cryptorchidie'],['chir','Chirurgie inguinale/scrotale'],['torsion','Torsion testiculaire'],['orch','Orchite ourlienne / épididymite'],['chimio','Chimio/radiothérapie'],['tabac','Tabac'],['alc','Alcool excessif'],['obes','Obésité (IMC ≥ 30)'],['ster','Stéroïdes anabolisants / testostérone'],['fievre','Fièvre/maladie récente (< 3 mois)'],['chaleur','Chaleur / toxiques professionnels'],['dys','Dysfonction sexuelle / éjaculatoire'],['med','Médicaments gonadotoxiques'],['muco','Mucoviscidose / CBAVD familiale'],['fcs','Fausses couches répétées (couple)']];
+const S=[
+['Dossier',[['nom','Nom / prénom','t'],['age','Âge (ans)','n'],['duree','Durée infertilité (mois)','n'],['pAge','Âge partenaire','n'],['pBilan','Bilan féminin',['','Non fait','En cours','Fait – normal','Fait – anomalie']]],'atcd'],
+['Examen',[['tvD','Vol. testis D (mL)','n'],['tvG','Vol. testis G (mL)','n'],['varico','Varicocèle',['','Aucune','Subclinique','Clinique G1','Clinique G2','Clinique G3']],['vasa','Canaux déférents',['','Présents','Absence unilatérale','Absence bilatérale']],['fsh','FSH (UI/L)','n'],['lh','LH (UI/L)','n'],['T','Testostérone tot. matin (nmol/L)','n'],['prl','Prolactine (ng/mL)','n']],'exam'],
+['Spermogramme',[['abst','Abstinence (jours)','n'],['vol','Volume (mL)','n'],['ph','pH','n'],['conc','Concentration (M/mL)','n'],['mot','Mobilité totale (%)','n'],['pr','Mobilité progressive (%)','n'],['morph','Formes normales (%)','n'],['vit','Vitalité (%)','n'],['leuco','Leucocytes (M/mL)','n'],['nSem','Spermogrammes anormaux',['','1','≥ 2']]],'sem'],
+['Conduite',[],'res']];
+let P=JSON.parse(localStorage.getItem(K)||'[]'),cur=null,tab=0;
+const save=()=>localStorage.setItem(K,JSON.stringify(P));
+const fld=([k,l,t])=>`<label>${l}`+(Array.isArray(t)?`<select data-k="${k}">${t.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input data-k="${k}" ${t=='n'?'type="number" step="any" inputmode="decimal"':''}>`)+`</label>`;
+const chk=(k,l)=>`<label class="c"><input type="checkbox" data-k="${k}">${l}</label>`;
+function build(){
+$('#nav').innerHTML=S.map((s,i)=>`<button data-t="${i}">${s[0]}</button>`).join('')+'<button data-t="3x">Documents</button>';
+S.forEach((s,i)=>{let h=`<h2>${s[0]}</h2>`;
+if(s[2]=='res')h+='<div id="res"></div>';else{h+=`<div class="g">${s[1].map(fld).join('')}</div>`;
+if(s[2]=='atcd')h+='<h3>Antécédents / facteurs de risque</h3><div class="g">'+ATCD.map(a=>chk(a[0],a[1])).join('')+'</div>';
+if(s[2]=='exam')h+='<div class="g" style="margin-top:8px">'+chk('hypoA','Signes d’hypoandrogénie')+chk('gyn','Gynécomastie')+chk('epid','Épididyme induré / masse')+'</div>';
+if(s[2]=='sem')h+='<div class="g" style="margin-top:8px">'+chk('azoo','Azoospermie (culot centrifugé négatif)')+'</div>';}
+$('#s'+i).innerHTML=h});
+$('#s3').insertAdjacentHTML('beforeend',`<h2>Documents</h2><label>Examens / traitements prescrits (ordonnance)<textarea data-k="ordo" rows="8"></textarea></label><button id="gen" style="margin:6px 0">Pré-remplir depuis la conduite</button><label>Notes complémentaires (compte rendu)<textarea data-k="notes"></textarea></label><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="p" id="pcr">Compte rendu → PDF</button><button class="p" id="pop">Ordonnance → PDF</button></div>`);
+}
+function show(){document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==tab));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab||(b.dataset.t=='3x'&&tab==4)))}
+function nav(t){tab=t=='3x'?3:+t;document.querySelectorAll('section').forEach((s,i)=>s.classList.toggle('on',i==(tab==3?3:tab)));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(tab==2||tab==3)run()}
+function load(id){cur=P.find(p=>p.id==id);if(!cur){cur={id:Date.now()};P.push(cur)}
+document.querySelectorAll('[data-k]').forEach(e=>{const v=cur[e.dataset.k];if(e.type=='checkbox')e.checked=!!v;else e.value=v??''});
+opts();run()}
+function opts(){$('#sel').innerHTML=P.map(p=>`<option value="${p.id}" ${p.id==cur.id?'selected':''}>${p.nom||'Sans nom'}</option>`).join('')}
+const g=k=>{const v=parseFloat(cur[k]);return isNaN(v)?null:v};
+function A(){
+const c=g('conc'),vol=g('vol'),mt=g('mot'),pr=g('pr'),mo=g('morph'),vi=g('vit'),ph=g('ph'),lk=g('leuco'),fsh=g('fsh'),lh=g('lh'),T=g('T'),prl=g('prl');
+const tvs=[g('tvD'),g('tvG')].filter(x=>x!=null),tv=tvs.length?Math.min(...tvs):null;
+const cl=[],cd=[],ex=[];const add=(n,t,s)=>cd.push([n,t,s]);
+const has=c!=null||cur.azoo;
+if(cur.azoo)cl.push('Azoospermie');else if(c!=null){
+ const f=[];if(c<1)f.push('cryptozoospermie probable');else if(c<5)f.push('oligozoospermie sévère');else if(c<16)f.push('oligozoospermie');
+ if(pr!=null&&pr<30)f.push('asthénozoospermie');if(mo!=null&&mo<4)f.push('tératozoospermie');
+ if(f.length>=3&&c<16)cl.push('OATS');else cl.push(...f);
+ if(vi!=null&&vi<54)cl.push('vitalité basse (nécrozoospermie ?)');}
+if(vol!=null&&vol<1.4)cl.push('hypospermie (< 1,4 mL)');
+if(lk!=null&&lk>1)cl.push('leucocytospermie (> 1 M/mL)');
+if(has&&!cl.length)cl.push('Spermogramme dans les normes OMS 2021');
+const ab=cl.some(x=>!x.startsWith('Spermogramme'))&&has;
+let tm=null;if(vol!=null&&c!=null&&mt!=null)tm=vol*c*mt/100;
+const sev=cur.azoo||(c!=null&&c<5);
+if(!has){add('w','Saisir le spermogramme pour obtenir la conduite à tenir.','');return{cl,cd,ex,tm,tv}}
+// généralités
+add('','Évaluation urologique complète de tout homme consulté pour infertilité ; bilan féminin en parallèle (décision partagée sur le calendrier).','EAU 2025 · AUA/ASRM');
+if(g('pAge')>=35)add('w','Partenaire ≥ 35 ans : ne pas différer — orienter précocement vers l’AMP en parallèle.','AUA/ASRM');
+if(ab&&cur.nSem!='≥ 2'){add('w','Répéter le spermogramme (2–7 j d’abstinence, intervalle de quelques semaines) avant de conclure.','OMS 2021 · AUA/ASRM');ex.push('Spermogramme + spermocytogramme de contrôle (abstinence 2–7 jours)')}
+add('','Conseils hygiéno-diététiques : arrêt tabac, alcool modéré, perte de poids si obésité, éviter la chaleur testiculaire.','EAU 2025');
+add('','Informer l’homme infertile des risques de santé associés (cancer testiculaire, cardiométabolique) et organiser le suivi.','EAU 2025 (fort)');
+if(cur.ster)add('k','Arrêter toute testostérone / stéroïde anabolisant exogène (suppression de la spermatogenèse) ; ne jamais prescrire de testostérone chez un homme désirant être père.','EAU 2025 (fort) · AUA/ASRM');
+if(cur.med)add('w','Revoir les médicaments / toxiques gonadotoxiques avec le médecin traitant.','AUA/ASRM');
+// hormones
+if(ab||sev){ex.push('FSH, LH, testostérone totale (8–10 h, à jeun)');
+ if(T!=null&&T<10.4){add('k','Testostérone basse (< 10,4 nmol/L ≈ 300 ng/dL) : contrôler + prolactine.'+(lh!=null&&lh<=9?' LH basse/normale → hypogonadisme hypogonadotrope probable : hCG ± FSH (induction de la spermatogenèse), IRM hypophysaire selon contexte.':lh!=null?' LH élevée → insuffisance testiculaire primitive : pas de testostérone.':''),'EAU 2025 · AUA/ASRM');ex.push('Prolactine')}
+ if(prl!=null&&prl>25)add('w','Hyperprolactinémie : explorer (médicaments, adénome hypophysaire).','EAU 2025');
+ if(fsh!=null&&fsh>12)add('w','FSH élevée (> 12 UI/L) : atteinte de la spermatogenèse probable ; ne prédit pas à elle seule la présence de spermatozoïdes au prélèvement.','AUA/ASRM');}
+// azoospermie
+if(cur.azoo){
+ const obs=(tv!=null&&tv>=15)&&(fsh==null||fsh<=7.6)&&cur.vasa!='Absence bilatérale';
+ if(vol!=null&&vol<1.4&&(ph==null||ph<7.2||cur.vasa=='Absence bilatérale')){add('k','Azoospermie + hypospermie + pH acide / déférents absents : agénésie des déférents (CBAVD) ou obstruction des canaux éjaculateurs → CFTR chez l’homme (puis conjointe), imagerie rénale, échographie transrectale.','EAU 2025 · AUA/ASRM');ex.push('Gène CFTR (homme, puis conjointe)','Échographie rénale + transrectale')}
+ else if(vol!=null&&vol<1.4)add('w','Volume bas : vérifier le recueil ; rechercher une éjaculation rétrograde (urines post-éjaculatoires) ou une hypoandrie.','EAU 2025');
+ if(obs)add('o','Profil évocateur d’azoospermie obstructive (testis normaux, FSH normale) : reconstruction (vasovasostomie / épididymo-déférentostomie) ou prélèvement (PESA/TESA) + ICSI.','EAU 2025 · AUA/ASRM');
+ else add('w','Profil évocateur d’azoospermie non obstructive : micro-TESE + ICSI après conseil génétique ; optimisation hormonale possible si hypogonadisme.','EAU 2025 · AUA/ASRM');}
+if(sev){add('k','Oligozoospermie sévère (< 5 M/mL) / azoospermie : caryotype + microdélétions du Y (AZF) + conseil génétique avant AMP.','EAU 2025 · AUA/ASRM');ex.push('Caryotype sanguin','Microdélétions du chromosome Y (AZFa/b/c)');
+ add('','Exome / séquençage : section ajoutée aux recommandations EAU 2025 — à réserver aux situations spécialisées (consulter le texte).','EAU 2025')}
+if(sev||cur.epid||(tvs.length==2&&Math.abs(tvs[0]-tvs[1])>=4)||tv!=null&&tv<12){add('w','Échographie scrotale (anomalie testiculaire, asymétrie, hypotrophie, azoospermie/oligo sévère) : dépistage tumoral et varicocèle.','EAU 2025');ex.push('Échographie scrotale-doppler')}
+// varicocèle
+if(cur.varico&&cur.varico.startsWith('Clinique')&&(ab)&&cur.pBilan!='Fait – anomalie')add('o','Varicocèle clinique + anomalies du sperme + partenaire sans cause majeure : cure (microchirurgicale de préférence) à proposer.','EAU 2025 · AUA/ASRM');
+if(cur.varico=='Subclinique')add('','Varicocèle subclinique : pas de traitement pour l’infertilité.','EAU 2025 · AUA/ASRM');
+if(lk!=null&&lk>1){add('w','Leucocytospermie : ECBU/spermoculture, PCR Chlamydia/Mycoplasmes ; traiter si infection documentée.','EAU 2025');ex.push('Spermoculture + PCR Chlamydia/Mycoplasmes')}
+if(cur.fcs){add('','Fausses couches répétées / échecs d’AMP : fragmentation de l’ADN spermatique à envisager (non systématique).','EAU 2025 · AUA/ASRM');ex.push('Fragmentation de l’ADN spermatique')}
+// idiopathique
+if(ab&&!cur.azoo&&!cur.varico&&!(T!=null&&T<10.4))add('','Si bilan sans cause : infertilité idiopathique. Antioxydants/probiotiques : preuves insuffisantes pour les recommander en routine ; FSH possible en oligozoospermie idiopathique (preuve faible) ; SERM si testostérone basse (hors AMM).','EAU 2025 (probiotiques : nouvelle section) · AUA/ASRM');
+// AMP
+if(tm!=null){const t=tm;add('o',`Nombre total de spermatozoïdes mobiles (TMSC) ≈ ${t.toFixed(1)} M : `+(t>=10?'rapports ciblés ± IIU selon âge/bilan féminin.':t>=5?'IIU possible (partenaire sans obstacle tubaire) ; sinon FIV.':t>=1?'FIV conventionnelle ou ICSI.':'ICSI.'),'Repère clinique courant (non issu directement des recommandations)')}
+else if(has&&!cur.azoo)add('','Renseigner volume, concentration et mobilité pour calculer le TMSC et orienter vers l’AMP.','');
+return{cl,cd,ex:[...new Set(ex)],tm,tv}}
+function run(){if(!cur)return;const r=A();
+$('#res').innerHTML=`<div>${r.cl.map(x=>`<span class="tag">${x}</span>`).join('')}</div>`+r.cd.map(([n,t,s])=>`<div class="b ${n}">${t}${s?`<small>${s}</small>`:''}</div>`).join('')+(r.ex.length?`<h3>Examens à prescrire</h3><div class="b">${r.ex.join('<br>')}</div>`:'');
+return r}
+const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const HD=`<div class="hd"><h1>Dr Benali Meziane — Urologue</h1>Cabinet d’Urologie La Concorde, Cité la Concorde, Bât. B1, Bir Mourad Raïs, Alger · Tél. 020 10 50 48 / 0797 91 86 54</div>`;
+const d=new Date().toLocaleDateString('fr-FR');
+function docs(){const r=run(),p=cur,l=(a,b)=>p[b]!==undefined&&p[b]!==''?`${a} : ${esc(p[b])}<br>`:'';
+const at=ATCD.filter(a=>p[a[0]]).map(a=>a[1]).join(', ');
+$('#cr').innerHTML=HD+`<h2>Compte rendu de consultation — infertilité masculine</h2><p>Alger, le ${d}<br><b>${esc(p.nom)}</b>${p.age?', '+esc(p.age)+' ans':''}${p.duree?' — infertilité depuis '+esc(p.duree)+' mois':''}</p>`+
+`<p><b>Antécédents / facteurs de risque :</b> ${at||'aucun relevé'}</p><p><b>Examen :</b><br>${l('Testis D (mL)','tvD')}${l('Testis G (mL)','tvG')}${l('Varicocèle','varico')}${l('Déférents','vasa')}${p.hypoA?'Signes d’hypoandrogénie<br>':''}${p.gyn?'Gynécomastie<br>':''}${p.epid?'Épididyme induré / masse<br>':''}</p>`+
+`<p><b>Spermogramme :</b> ${p.azoo?'azoospermie (culot centrifugé)':`vol ${esc(p.vol)||'?'} mL, conc ${esc(p.conc)||'?'} M/mL, mob. totale ${esc(p.mot)||'?'} %, progressive ${esc(p.pr)||'?'} %, formes normales ${esc(p.morph)||'?'} %`}${r.tm!=null?` — TMSC ≈ ${r.tm.toFixed(1)} M`:''}<br><b>Conclusion :</b> ${r.cl.join(', ')||'—'}</p>`+
+`<p><b>Hormonologie :</b> FSH ${esc(p.fsh)||'—'} UI/L ; LH ${esc(p.lh)||'—'} UI/L ; testostérone ${esc(p.T)||'—'} nmol/L ; prolactine ${esc(p.prl)||'—'} ng/mL</p>`+
+`<p><b>Conduite à tenir :</b></p><ul>${r.cd.filter(x=>x[0]).map(x=>`<li>${x[1]}</li>`).join('')}</ul>${p.notes?`<p>${esc(p.notes)}</p>`:''}<p style="margin-top:40px">Dr Benali Meziane</p>`;
+$('#op').innerHTML=HD+`<h2>Ordonnance</h2><p>Alger, le ${d}<br><b>${esc(p.nom)}</b>${p.age?', '+esc(p.age)+' ans':''}</p><pre>${esc(p.ordo)||'—'}</pre><p style="margin-top:60px">Dr Benali Meziane</p>`}
+function print(c){docs();document.body.className=c;window.print();setTimeout(()=>document.body.className='',500)}
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||!cur)return;cur[k]=e.target.type=='checkbox'?e.target.checked:e.target.value;save();if(k=='nom')opts();run()});
+document.addEventListener('click',e=>{const t=e.target;
+if(t.dataset.t)nav(t.dataset.t);
+if(t.id=='new'){cur=null;load();nav(0)}
+if(t.id=='del'&&cur&&confirm('Supprimer ce dossier ?')){P=P.filter(p=>p!=cur);save();cur=null;load(P[0]?.id)}
+if(t.id=='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(P)],{type:'application/json'}));a.download='dossiers-infertilite.json';a.click()}
+if(t.id=='gen'){const r=A();cur.ordo=r.ex.map(x=>'• '+x).join('\n');document.querySelector('[data-k=ordo]').value=cur.ordo;save()}
+if(t.id=='pcr')print('pcr');if(t.id=='pop')print('pop')});
+$('#sel').onchange=e=>load(e.target.value);
+build();nav(0);load(P[0]?.id);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
